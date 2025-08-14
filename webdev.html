@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev.Terminal [SHREESANT KUMAR SHARMA]</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Orbitron & Bruno Ace SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Bruno+Ace+SC&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --bg-color: #0d0c1d;
+            --primary-glow: #6c4de6;
+            --secondary-glow: #00f7ff;
+            --text-color: #c9d1d9;
+            --border-color: rgba(108, 77, 230, 0.3);
+            --panel-bg: rgba(10, 15, 31, 0.7);
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            color: var(--secondary-glow);
+            text-shadow: 0 0 10px var(--secondary-glow);
+            transition: opacity 0.5s ease;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 4rem auto 2rem;
+            padding: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 6rem; /* INCREASED: More space here */
+        }
+        .glitch-wrapper {
+            font-family: 'Bruno Ace SC', cursive;
+            font-size: 4rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            position: relative;
+            color: white;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+        .glitch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            animation: glitch-anim 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+        }
+        .glitch:before, .glitch:after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            overflow: hidden;
+        }
+        .glitch:before {
+            left: 3px;
+            text-shadow: -2px 0 var(--primary-glow);
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+        }
+        .glitch:after {
+            left: -3px;
+            text-shadow: -2px 0 var(--secondary-glow), 2px 2px var(--primary-glow);
+            clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+        }
+        @keyframes glitch-anim {
+            0%, 15%, 17%, 48%, 52%, 100% { transform: none; }
+            16% { transform: translate(-0.1em, -0.05em) rotate(-1deg); }
+            50% { transform: translate(0.1em, 0.05em) rotate(1deg); }
+        }
+
+        .content-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 0 40px rgba(108, 77, 230, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.1rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .tab-btn:hover { color: white; }
+        .tab-btn.active {
+            color: var(--secondary-glow);
+            text-shadow: 0 0 5px var(--secondary-glow);
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--secondary-glow);
+            box-shadow: 0 0 10px var(--secondary-glow);
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.5s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            font-family: 'Bruno Ace SC', cursive;
+            font-size: 2rem;
+            color: var(--primary-glow);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1.5rem;
+        }
+        .skill-item {
+            background: var(--cell-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .skill-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 15px var(--border-color);
+            background: rgba(108, 77, 230, 0.2);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .project-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px var(--primary-glow);
+            border-color: var(--primary-glow);
+        }
+        .project-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--secondary-glow);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 700; }
+        .form-input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 0.75rem;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--secondary-glow);
+            box-shadow: 0 0 10px var(--secondary-glow);
+        }
+        .btn-primary {
+            background: var(--primary-glow);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 0 15px var(--primary-glow);
+            filter: brightness(1.2);
+        }
+        #ai-result {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            min-height: 100px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        #ai-result h3 {
+            font-family: 'Bruno Ace SC', cursive;
+            color: var(--secondary-glow);
+            font-size: 1.25rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        #ai-result ul { list-style-type: none; padding-left: 0; }
+        #ai-result li { padding-left: 1.5rem; position: relative; margin-bottom: 0.5rem; }
+        #ai-result li::before {
+            content: '>>';
+            position: absolute;
+            left: 0;
+            color: var(--primary-glow);
+            font-weight: 900;
+        }
+        #ai-result strong { color: white; font-weight: 700; }
+
+        .contact-terminal {
+            margin-top: 4rem;
+            padding: 1.5rem;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            font-family: monospace;
+        }
+        .contact-terminal .prompt {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .contact-terminal .prompt > span:first-child { color: var(--secondary-glow); }
+        .contact-terminal .prompt > span:last-child { color: var(--primary-glow); }
+        .contact-terminal .command-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .contact-terminal a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .contact-terminal a:hover {
+            color: var(--secondary-glow);
+            text-shadow: 0 0 5px var(--secondary-glow);
+        }
+        .contact-terminal a::before { content: './'; }
+        .contact-terminal a::after { content: '()'; color: var(--primary-glow); }
+    </style>
+</head>
+<body>
+    
+    <canvas id="particle-canvas"></canvas>
+    <div id="loader">BOOTING DEV.TERMINAL...</div>
+
+    <div class="main-container opacity-0" id="mainContent">
+        <header>
+            <div class="glitch-wrapper">
+                <div class="glitch" data-text="SHREESANT SHARMA">SHREESANT SHARMA</div>
+            </div>
+            <p class="text-xl mt-6 text-secondary-glow">Full-Stack Developer & AI Enthusiast</p> <!-- INCREASED: More space here -->
+        </header>
+
+        <main class="content-panel">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="about">01_ABOUT</button>
+                <button class="tab-btn" data-tab="skills">02_SKILLS</button>
+                <button class="tab-btn" data-tab="projects">03_PROJECTS</button>
+                <button class="tab-btn" data-tab="career-sim">04_AI_CAREER_SIM</button>
+            </div>
+
+            <!-- About Section -->
+            <div id="about" class="tab-content active">
+                <h2>SYSTEM.ID_CARD</h2>
+                <p>Intermediate developer with a passion for building robust and scalable web applications. Proficient in Java, C++, and Python, with hands-on experience in modern web technologies. Currently honing skills on a Lubuntu system and leveraging cloud tools like Google Colab. Eager to tackle new challenges and contribute to innovative projects.</p>
+            </div>
+
+            <!-- Skills Section -->
+            <div id="skills" class="tab-content">
+                <h2>CORE.COMPETENCIES</h2>
+                <div class="skills-grid">
+                    <div class="skill-item">Java</div>
+                    <div class="skill-item">Python</div>
+                    <div class="skill-item">C/C++</div>
+                    <div class="skill-item">JavaScript</div>
+                    <div class="skill-item">HTML5</div>
+                    <div class="skill-item">CSS3</div>
+                    <div class="skill-item">React</div>
+                    <div class="skill-item">Node.js</div>
+                    <div class="skill-item">SQL</div>
+                    <div class="skill-item">Git</div>
+                    <div class="skill-item">Docker</div>
+                    <div class="skill-item">Linux</div>
+                </div>
+            </div>
+
+            <!-- Projects Section -->
+            <div id="projects" class="tab-content">
+                <h2>DEPLOYED.MODULES</h2>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <h3>Holographic Tic-Tac-Toe</h3>
+                        <p>An immersive, AI-powered Tic-Tac-Toe game with a futuristic UI, sound effects, and multiple Gemini API integrations for hints and analysis.</p>
+                    </div>
+                    <div class="project-card">
+                        <h3>AI-Powered Chronometer</h3>
+                        <p>A sci-fi themed stopwatch application that provides AI-generated motivational boosts based on elapsed time, built with advanced CSS and JavaScript.</p>
+                    </div>
+                    <div class="project-card">
+                        <h3>Stellar Landing Page</h3>
+                        <p>A fully responsive, modern landing page featuring an AI-powered tagline generator and a sleek, interactive design.</p>
+                    </div>
+                    <div class="project-card">
+                        <h3>Live Weather Terminal</h3>
+                        <p>A real-time weather application that fetches and displays meteorological data from a global API, presented in a sleek, terminal-style interface.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Career Path Simulator Section -->
+            <div id="career-sim" class="tab-content">
+                <h2>AI_CAREER.SIMULATOR</h2>
+                <div class="form-group">
+                    <label for="currentSkills">CURRENT_SKILLS (comma-separated)</label>
+                    <input type="text" id="currentSkills" class="form-input" value="Java, Python, JavaScript">
+                </div>
+                <div class="form-group">
+                    <label for="desiredRole">DESIRED_ROLE</label>
+                    <input type="text" id="desiredRole" class="form-input" value="Senior AI/ML Engineer">
+                </div>
+                <button id="generatePathBtn" class="btn-primary">GENERATE LEARNING PATH</button>
+                <div id="ai-result">
+                    [AI simulation results will be displayed here...]
+                </div>
+            </div>
+        </main>
+        
+        <footer class="contact-terminal">
+            <div class="prompt">
+                <span>user@dev-terminal</span>
+                <span>~</span>
+                <span>$</span>
+                <span class="text-white ml-2">ls ./contact</span>
+            </div>
+            <div class="command-list">
+                <a href="https://github.com/shreesant04" target="_blank" rel="noopener noreferrer">github</a>
+                <a href="https://www.linkedin.com/in/shreesant-kumar-46917932a/" target="_blank" rel="noopener noreferrer">linkedin</a>
+                <a href="mailto:shreesant1411@gmail.com">email</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const YOUR_API_KEY = "AIzaSyCD5L3DG6V1Krb9rn1EGn2XlE6TSNZuXG8";
+
+            // --- Particle Background Animation ---
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particlesArray;
+            const particleColors = ['#6c4de6', '#00f7ff', '#ffffff'];
+            class Particle {
+                constructor(x, y, directionX, directionY, size, color) {
+                    this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color;
+                }
+                draw() {
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false); ctx.fillStyle = this.color; ctx.fill();
+                }
+                update() {
+                    if (this.x > canvas.width || this.x < 0) { this.directionX = -this.directionX; }
+                    if (this.y > canvas.height || this.y < 0) { this.directionY = -this.directionY; }
+                    this.x += this.directionX; this.y += this.directionY; this.draw();
+                }
+            }
+            function initParticles() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 9000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = (Math.random() * 1.5) + 0.5;
+                    let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                    let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                    let directionX = (Math.random() * .4) - .2;
+                    let directionY = (Math.random() * .4) - .2;
+                    let color = particleColors[Math.floor(Math.random() * particleColors.length)];
+                    particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+                }
+            }
+            function animateParticles() {
+                requestAnimationFrame(animateParticles);
+                ctx.clearRect(0, 0, innerWidth, innerHeight);
+                for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); }
+            }
+            window.addEventListener('resize', () => {
+                canvas.width = innerWidth; canvas.height = innerHeight; initParticles();
+            });
+            initParticles();
+            animateParticles();
+
+            // --- Boot Sequence ---
+            const loader = document.getElementById('loader');
+            const mainContent = document.getElementById('mainContent');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                mainContent.style.transition = 'opacity 0.5s ease';
+                mainContent.style.opacity = '1';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 1500);
+
+            // --- Tab Functionality ---
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(item => item.classList.remove('active'));
+                    tab.classList.add('active');
+                    const target = document.getElementById(tab.dataset.tab);
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    target.classList.add('active');
+                });
+            });
+            
+            // --- Markdown to HTML Parser ---
+            const parseMarkdown = (text) => {
+                let html = text;
+                html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+                html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+                html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
+                html = html.replace(/<\/li>\n<li>/g, '</li><li>');
+                html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+                return html;
+            };
+
+            // --- AI Career Path Simulator ---
+            const generatePathBtn = document.getElementById('generatePathBtn');
+            const currentSkillsInput = document.getElementById('currentSkills');
+            const desiredRoleInput = document.getElementById('desiredRole');
+            const aiResultPanel = document.getElementById('ai-result');
+            generatePathBtn.addEventListener('click', async () => {
+                const currentSkills = currentSkillsInput.value;
+                const desiredRole = desiredRoleInput.value;
+                if (!currentSkills || !desiredRole) {
+                    aiResultPanel.innerHTML = '<p>ERROR: Both fields are required.</p>';
+                    return;
+                }
+                aiResultPanel.innerHTML = '<p>Calculating optimal career trajectory... Stand by...</p>';
+                generatePathBtn.disabled = true;
+                const prompt = `I am a developer with the following skills: ${currentSkills}. My desired future role is: ${desiredRole}. Generate a concise, step-by-step learning path for me to achieve this role. For each step, suggest one specific, practical project idea that would help me build the necessary skills. Format the output using Markdown with ### for step titles and * for list items.`;
+                const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${YOUR_API_KEY}`;
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                    const result = await response.json();
+                    const rawText = result.candidates[0].content.parts[0].text.trim();
+                    const formattedHtml = parseMarkdown(rawText);
+                    aiResultPanel.innerHTML = formattedHtml;
+                } catch (error) {
+                    console.error("Error fetching career path:", error);
+                    aiResultPanel.innerHTML = "<p>SIMULATION FAILED: Could not compute career path. Check connection or API key.</p>";
+                } finally {
+                    generatePathBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
